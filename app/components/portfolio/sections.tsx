@@ -50,10 +50,10 @@ type LinkItem = { href: string; label: string; icon: IconComponent };
 export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, ease: EASE, delay }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55, ease: EASE, delay }}
       className={className}
     >
       {children}
@@ -302,9 +302,13 @@ export function Hero({ profile, isLoading }: { profile: Profile; isLoading: bool
       </div>
 
       <div className="relative mx-auto mt-24 max-w-6xl px-6">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-4">
+        <dl className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/10 md:grid-cols-4">
           {STATS.map((stat, i) => (
-            <Reveal key={stat.label} delay={0.05 * i} className="bg-[#07080a] p-6 md:p-7">
+            <Reveal
+              key={stat.label}
+              delay={0.05 * i}
+              className={`p-6 md:p-7 ${i % 2 === 1 ? "border-l border-white/10" : ""} ${i >= 2 ? "border-t border-white/10 md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}
+            >
               <dt className="sr-only">{stat.label}</dt>
               <dd>
                 <p className="text-4xl font-semibold tracking-tight text-white md:text-5xl">
