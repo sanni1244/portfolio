@@ -1,16 +1,33 @@
-import { Figtree } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Figtree, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Figtree({ subsets: ["latin"] });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-iserif" });
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = "en";
+const description =
+  "Sanni Opeyemi is a frontend engineer building AI-powered recruitment and equity-research products with React, Next.js and TypeScript.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://sanniapp.vercel.app"),
+  title: "Sanni Opeyemi · Frontend Engineer",
+  description,
+  openGraph: {
+    title: "Sanni Opeyemi · Frontend Engineer",
+    description,
+    images: ["/projects/freddie.webp"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#07080a",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <head></head>
-      <body className={`${inter.className} min-h-screen overflow-auto`}>
-        <main className="flex-1">{children}</main>
-      </body>
+    <html lang="en" className={`dark ${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+      <body className={`${sans.className} min-h-screen bg-[#07080a] antialiased`}>{children}</body>
     </html>
   );
 }
