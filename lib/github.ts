@@ -2,7 +2,7 @@ import type { Project } from "@/app/components/portfolio/types";
 import { PRIVATE_APPS } from "@/lib/private-apps";
 
 // Projects shown on the portfolio straight from GitHub.
-// Every public repo that isn't a fork or archived is returned, plus private repos that have a live
+// Every public repo that isn't a fork or archived and has a live site is returned, plus private repos that have a live
 // site (from lib/private-apps.ts, or found automatically when GITHUB_TOKEN is set), without a Code link. Which ones show is switched
 // on and off in the portfolio's admin panel (GitHub repos tab), saved as hiddenRepos on the profile.
 // Optional `portfolio.json` in a repo: "show": false leaves it out, "show": true makes it a
@@ -68,10 +68,11 @@ function rawUrl(repo: GithubRepo, path: string): string {
   return `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/${clean}`;
 }
 
+// Only an image named in portfolio.json; the site shows a saved screenshot or a placeholder icon otherwise.
 function resolveImage(repo: GithubRepo, image?: string): string {
   if (image && /^https?:\/\//i.test(image)) return image;
   if (image) return rawUrl(repo, image);
-  return `https://opengraph.githubassets.com/1/${repo.full_name}`;
+  return "";
 }
 
 async function readMeta(repo: GithubRepo): Promise<PortfolioMeta | null> {
@@ -194,7 +195,8 @@ export async function getGithubProjects(): Promise<Project[]> {
 
     projects.sort((a, b) => a.project.order - b.project.order || b.pushed - a.pushed);
 
-    return projects.map(({ project }) => project);
+    // Only projects with a live deployment.
+    return projects.map(({ project }) => project).filter((project) => Boolean(project.url));
   } catch {
     return [];
   }

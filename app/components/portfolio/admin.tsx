@@ -130,6 +130,8 @@ export function AdminPanel({
   onFileUpload,
   githubProjects,
   hiddenRepos,
+  devRepos,
+  backendRepos,
   onToggleRepo,
 }: {
   adminTab: AdminTab;
@@ -149,7 +151,9 @@ export function AdminPanel({
   onFileUpload: (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => void;
   githubProjects: Project[];
   hiddenRepos: string[];
-  onToggleRepo: (repo: string) => void;
+  devRepos: string[];
+  backendRepos: string[];
+  onToggleRepo: (field: RepoList, repo: string) => void;
 }) {
   const p = editProfile;
   const setP = (key: keyof Profile, value: string) => setEditProfile({ ...p, [key]: value });
@@ -185,7 +189,7 @@ export function AdminPanel({
         </div>
 
         {adminTab === "github" ? (
-          <RepoSwitches projects={githubProjects} hiddenRepos={hiddenRepos} onToggle={onToggleRepo} />
+          <RepoSwitches projects={githubProjects} hiddenRepos={hiddenRepos} devRepos={devRepos} backendRepos={backendRepos} onToggle={onToggleRepo} />
         ) : adminTab === "profile" ? (
           <form onSubmit={onSaveProfile} className="mt-10 space-y-6">
             <div className="grid gap-5 md:grid-cols-4">
@@ -340,40 +344,73 @@ export function AdminPanel({
   );
 }
 
-function RepoSwitches({ projects, hiddenRepos, onToggle }: { projects: Project[]; hiddenRepos: string[]; onToggle: (repo: string) => void }) {
-  const hidden = new Set(hiddenRepos.map((r) => r.toLowerCase()));
+export type RepoList = "hiddenRepos" | "devRepos" | "backendRepos";
+
+function RepoSwitches({
+  projects,
+  hiddenRepos,
+  devRepos,
+  backendRepos,
+  onToggle,
+}: {
+  projects: Project[];
+  hiddenRepos: string[];
+  devRepos: string[];
+  backendRepos: string[];
+  onToggle: (field: RepoList, repo: string) => void;
+}) {
+  const lower = (list: string[]) => new Set(list.map((r) => r.toLowerCase()));
+  const hidden = lower(hiddenRepos);
+  const dev = lower(devRepos);
+  const backend = lower(backendRepos);
   const repos = projects.filter((p) => p.repo).sort((a, b) => (a.repo || "").localeCompare(b.repo || ""));
   const shownCount = repos.filter((p) => !hidden.has((p.repo || "").toLowerCase())).length;
 
   if (repos.length === 0) {
-    return <p className="mt-10 text-sm text-zinc-500">No public GitHub repos found yet. The list refreshes about once an hour.</p>;
+    return <p className="mt-10 text-sm text-zinc-500">No GitHub projects with a live site found yet. The list refreshes about once an hour.</p>;
   }
+
+  const chip = (active: boolean) =>
+    `rounded-full border px-2.5 py-1 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${
+      active ? "border-amber-300/40 bg-amber-300/15 text-amber-200" : "border-white/10 text-zinc-500 hover:text-zinc-300"
+    }`;
 
   return (
     <div className="mt-10">
       <p className="text-sm text-zinc-400">
-        {shownCount} of {repos.length} public repos show on the portfolio. Switch one off to hide it; changes save straight away.
+        {shownCount} of {repos.length} GitHub projects with a live site show on the portfolio. Repos without a live site never show. Changes save straight away.
       </p>
       <ul className="mt-6 grid gap-3 md:grid-cols-2">
         {repos.map((p) => {
           const repo = p.repo as string;
-          const on = !hidden.has(repo.toLowerCase());
+          const key = repo.toLowerCase();
+          const on = !hidden.has(key);
           return (
-            <li key={p.id} className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-white">{repo}</p>
-                <p className="truncate text-xs text-zinc-500">{p.description || p.url || "No description"}</p>
+            <li key={p.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">{repo}</p>
+                  <p className="truncate text-xs text-zinc-500">{p.url}</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`Show ${repo} on the portfolio`}
+                  onClick={() => onToggle("hiddenRepos", repo)}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${on ? "bg-teal-300" : "bg-white/15"}`}
+                >
+                  <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+                </button>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={`Show ${repo} on the portfolio`}
-                onClick={() => onToggle(repo)}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${on ? "bg-teal-300" : "bg-white/15"}`}
-              >
-                <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
-              </button>
+              <div className="mt-3 flex gap-2">
+                <button type="button" aria-pressed={dev.has(key)} onClick={() => onToggle("devRepos", repo)} className={chip(dev.has(key))}>
+                  In development
+                </button>
+                <button type="button" aria-pressed={backend.has(key)} onClick={() => onToggle("backendRepos", repo)} className={chip(backend.has(key))}>
+                  Backend / API only
+                </button>
+              </div>
             </li>
           );
         })}

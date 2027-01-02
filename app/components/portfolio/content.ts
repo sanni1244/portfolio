@@ -4,7 +4,67 @@ export const DEFAULT_INTRO =
   "Full stack developer building AI-powered recruitment and equity-research products with React, Next.js, TypeScript and Node.js.";
 
 // GitHub repos hidden until they are switched on in the admin panel (before anything is saved there).
-export const DEFAULT_HIDDEN_REPOS = ["sanni1244", "portfolio_web", "freddie"];
+// Repos with no live site never show. The sites below were down, empty or broken when checked on Jan 2, 2027,
+// or are duplicates and old portfolios; switch one back on in the admin panel once it works.
+export const DEFAULT_HIDDEN_REPOS = [
+  "sanni1244",
+  "portfolio",
+  "portfolio_web",
+  "portfolio_da",
+  "freddie",
+  "Smoothie-order",
+  "Department-course-original",
+  "siwes-project",
+  "lazarus",
+  "mySmoothie",
+  "InsightGen-Analytics",
+  "guessthecountry",
+  "planet",
+  "blog",
+  "hospital",
+];
+
+// Repos tagged "In development" until changed in the admin panel.
+export const DEFAULT_DEV_REPOS = [
+  "lagos-events",
+  "wwe-world",
+  "weirdnet",
+  "space-app",
+  "football-predictor",
+  "credit-project",
+  "images",
+];
+
+// Repos that are a backend or API only, not a web app, until changed in the admin panel.
+export const DEFAULT_BACKEND_REPOS = ["mySmoothie", "e-backend"];
+
+// Screenshots of each GitHub project's live site (taken Jan 2, 2027), by repo name in lower case.
+export const REPO_SHOTS: Record<string, string> = Object.fromEntries(
+  [
+    "all-about-science",
+    "calculator",
+    "contact-in",
+    "credit-project",
+    "departmental-course-lasu-",
+    "dictionary",
+    "e-commerce_web",
+    "elearning",
+    "football-predictor",
+    "house-repair-web-design",
+    "images",
+    "lagos-events",
+    "payment-page",
+    "siwes-project-frontend",
+    "smart-se",
+    "space",
+    "space-app",
+    "stopwatch",
+    "team-display",
+    "tic-tac-toe",
+    "weirdnet",
+    "wwe-world",
+  ].map((repo) => [repo, `/projects/gh-${repo}.webp`]),
+);
 
 export const DEFAULT_LINKEDIN = "https://www.linkedin.com/in/opelin";
 

@@ -15,6 +15,8 @@ export interface Project {
   source?: "github" | "db";
   featured?: boolean;
   repo?: string;
+  inDevelopment?: boolean;
+  backendOnly?: boolean;
 }
 
 export interface Profile {
@@ -36,4 +38,6 @@ export interface Profile {
   portfolioTitle?: string;
   portfolioSubtitle?: string;
   hiddenRepos?: string[];
+  devRepos?: string[];
+  backendRepos?: string[];
 }

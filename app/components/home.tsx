@@ -4,8 +4,8 @@ import React, { useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import type { Profile, Project } from "./portfolio/types";
 import { Contact, Experience, Hero, Marquee, Nav, Stack, Work } from "./portfolio/sections";
-import { AdminPanel, AdminToggle, type AdminTab, type ProjectForm } from "./portfolio/admin";
-import { DEFAULT_HIDDEN_REPOS } from "./portfolio/content";
+import { AdminPanel, AdminToggle, type AdminTab, type ProjectForm, type RepoList } from "./portfolio/admin";
+import { DEFAULT_BACKEND_REPOS, DEFAULT_DEV_REPOS, DEFAULT_HIDDEN_REPOS } from "./portfolio/content";
 
 const DEFAULT_IMAGES = [
   "https://images.unsplash.com/photo-1555099962-4199c345e5dd?auto=format&fit=crop&w=600&q=80",
@@ -228,27 +228,37 @@ export default function Home({
   };
 
   const hiddenRepos = profile.hiddenRepos ?? DEFAULT_HIDDEN_REPOS;
-  const hiddenSet = new Set(hiddenRepos.map((r) => r.toLowerCase()));
-  const isHidden = (p: Project) => p.source === "github" && !!p.repo && hiddenSet.has(p.repo.toLowerCase());
-  const visibleProjects = mergeProjects(projects, githubProjects).filter((p) => !isHidden(p));
+  const devRepos = profile.devRepos ?? DEFAULT_DEV_REPOS;
+  const backendRepos = profile.backendRepos ?? DEFAULT_BACKEND_REPOS;
+  const lower = (list: string[]) => new Set(list.map((r) => r.toLowerCase()));
+  const hiddenSet = lower(hiddenRepos);
+  const devSet = lower(devRepos);
+  const backendSet = lower(backendRepos);
+  const repoKey = (p: Project) => (p.source === "github" && p.repo ? p.repo.toLowerCase() : "");
+  // Only projects with a live deployment make it onto the page.
+  const visibleProjects = mergeProjects(projects, githubProjects)
+    .filter((p) => !!p.url && !hiddenSet.has(repoKey(p)))
+    .map((p) => ({ ...p, inDevelopment: devSet.has(repoKey(p)), backendOnly: backendSet.has(repoKey(p)) }));
 
-  const handleToggleRepo = async (repo: string) => {
+  const handleToggleRepo = async (field: RepoList, repo: string) => {
+    const current = field === "hiddenRepos" ? hiddenRepos : field === "devRepos" ? devRepos : backendRepos;
     const key = repo.toLowerCase();
-    const next = hiddenSet.has(key) ? hiddenRepos.filter((r) => r.toLowerCase() !== key) : [...hiddenRepos, repo];
-    const previous = profile.hiddenRepos;
-    setProfile((p) => ({ ...p, hiddenRepos: next }));
-    setEditProfile((p) => ({ ...p, hiddenRepos: next }));
+    const has = current.some((r) => r.toLowerCase() === key);
+    const next = has ? current.filter((r) => r.toLowerCase() !== key) : [...current, repo];
+    const previous = profile[field];
+    setProfile((p) => ({ ...p, [field]: next }));
+    setEditProfile((p) => ({ ...p, [field]: next }));
     try {
       const response = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hiddenRepos: next }),
+        body: JSON.stringify({ [field]: next }),
       });
       if (!response.ok) throw new Error("save failed");
     } catch (error) {
-      console.error("Error saving repo visibility:", error);
-      setProfile((p) => ({ ...p, hiddenRepos: previous }));
-      setEditProfile((p) => ({ ...p, hiddenRepos: previous }));
+      console.error("Error saving repo setting:", error);
+      setProfile((p) => ({ ...p, [field]: previous }));
+      setEditProfile((p) => ({ ...p, [field]: previous }));
       setNotice("Couldn't save that change.");
     }
   };
@@ -310,6 +320,8 @@ export default function Home({
               onFileUpload={handleFileUpload}
               githubProjects={githubProjects}
               hiddenRepos={hiddenRepos}
+              devRepos={devRepos}
+              backendRepos={backendRepos}
               onToggleRepo={handleToggleRepo}
             />
           )}

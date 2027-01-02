@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
+  AppWindow,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
@@ -34,6 +35,7 @@ import {
   HIGHLIGHTS,
   LOCATION,
   OTHER_ROLES,
+  REPO_SHOTS,
   SHOTS,
   STACK,
   STATS,
@@ -361,7 +363,47 @@ export function Marquee({ profile }: { profile: Profile }) {
 
 /* ----------------------------------------------------------------- Work */
 
-function BrowserFrame({ src, host, title }: { src?: string; host: string; title: string }) {
+function shotOf(project: Project): string {
+  const host = hostOf(project.url);
+  const repo = project.source === "github" && project.repo ? project.repo.toLowerCase() : "";
+  return SHOTS[host] || (repo && REPO_SHOTS[repo]) || project.image || "";
+}
+
+function Placeholder({ title, backend, small = false }: { title: string; backend?: boolean; small?: boolean }) {
+  const Icon = backend ? Server : AppWindow;
+  return (
+    <div className="bg-grid grid size-full place-items-center bg-gradient-to-br from-teal-500/10 to-cyan-500/5" role="img" aria-label={`${title} (no screenshot yet)`}>
+      <div className="flex flex-col items-center gap-3 px-4 text-center">
+        <span className={`grid place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-teal-200/80 ${small ? "size-12" : "size-16"}`}>
+          <Icon className={small ? "size-6" : "size-8"} aria-hidden />
+        </span>
+        {!small && <span className="font-display text-2xl italic text-white/60">{title}</span>}
+      </div>
+    </div>
+  );
+}
+
+function StatusBadges({ project }: { project: Project }) {
+  if (!project.inDevelopment && !project.backendOnly) return null;
+  return (
+    <span className="inline-flex flex-wrap gap-1.5">
+      {project.inDevelopment && (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-200">
+          <span className="size-1.5 rounded-full bg-amber-300" aria-hidden />
+          In development
+        </span>
+      )}
+      {project.backendOnly && (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/30 bg-violet-300/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-200">
+          <Server className="size-3" aria-hidden />
+          Backend / API
+        </span>
+      )}
+    </span>
+  );
+}
+
+function BrowserFrame({ src, host, title, backend }: { src?: string; host: string; title: string; backend?: boolean }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f13] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]">
       <div className="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.03] px-4 py-3">
@@ -385,9 +427,7 @@ function BrowserFrame({ src, host, title }: { src?: string; host: string; title:
             className="object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="bg-grid grid size-full place-items-center bg-gradient-to-br from-teal-500/10 to-cyan-500/5">
-            <span className="font-display text-5xl italic text-white/60">{title}</span>
-          </div>
+          <Placeholder title={title} backend={backend} />
         )}
       </div>
     </div>
@@ -410,7 +450,7 @@ function ProjectLinks({ project }: { project: Project }) {
           rel="noreferrer"
           className={`inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-teal-200 ${focusRing}`}
         >
-          Visit live site
+          {project.backendOnly ? "Open the API" : "Visit live site"}
           <ArrowUpRight className="size-4" aria-hidden />
         </a>
       )}
@@ -445,7 +485,7 @@ function ProjectCard({
 }) {
   const host = hostOf(project.url);
   const title = project.title || "Untitled project";
-  const shot = SHOTS[host] || project.image;
+  const shot = shotOf(project);
   const description = project.description?.trim() || SUMMARIES[host] || "";
   const highlights = HIGHLIGHTS[host] || project.highlights || [];
   const fromGithub = project.source === "github";
@@ -458,10 +498,10 @@ function ProjectCard({
         <div className={`lg:col-span-7 ${flipped ? "lg:order-2" : ""}`}>
           {project.url ? (
             <a href={project.url} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden>
-              <BrowserFrame src={shot} host={host} title={title} />
+              <BrowserFrame src={shot} host={host} title={title} backend={project.backendOnly} />
             </a>
           ) : (
-            <BrowserFrame src={shot} host={host} title={title} />
+            <BrowserFrame src={shot} host={host} title={title} backend={project.backendOnly} />
           )}
         </div>
 
@@ -471,6 +511,12 @@ function ProjectCard({
             <span className="h-px w-6 bg-white/15" aria-hidden />
             {project.date && <span className="uppercase tracking-wider">{project.date}</span>}
           </div>
+
+          {(project.inDevelopment || project.backendOnly) && (
+            <div className="mt-4">
+              <StatusBadges project={project} />
+            </div>
+          )}
 
           <h3 className="mt-4 text-3xl font-semibold tracking-tight text-white md:text-4xl">{title}</h3>
 
@@ -606,17 +652,37 @@ function MoreProjects({ projects, isAdmin }: { projects: Project[]; isAdmin: boo
         <h3 className="text-2xl font-semibold tracking-[-0.02em] text-white md:text-3xl">
           More from <span className="font-display font-normal italic text-zinc-400">GitHub</span>
         </h3>
-        <p className="mt-2 text-sm text-zinc-500">Smaller builds, experiments and earlier work.</p>
+        <p className="mt-2 text-sm text-zinc-500">Smaller builds, experiments and earlier work, each with a live site.</p>
       </Reveal>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project) => {
           const tags = splitList(project.tags).slice(0, 4);
           const main = project.url || project.githubUrl;
+          const shot = shotOf(project);
           return (
             <li
               key={project.id}
-              className="group relative flex flex-col rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] transition-colors hover:border-white/15 hover:bg-white/[0.04]"
             >
+              <div className="relative aspect-[16/10] overflow-hidden border-b border-white/[0.06] bg-[#0d0f13]">
+                {shot ? (
+                  <Image
+                    src={shot}
+                    alt={`Screenshot of ${project.title}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                ) : (
+                  <Placeholder title={project.title || "Project"} backend={project.backendOnly} small />
+                )}
+                {(project.inDevelopment || project.backendOnly) && (
+                  <div className="absolute left-3 top-3 rounded-full bg-black/60 backdrop-blur-sm">
+                    <StatusBadges project={project} />
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col p-5">
               <div className="flex items-start justify-between gap-3">
                 <h4 className="font-medium text-white">
                   {main ? (
@@ -642,7 +708,7 @@ function MoreProjects({ projects, isAdmin }: { projects: Project[]; isAdmin: boo
               <div className="relative z-10 mt-auto flex gap-4 pt-5 text-xs">
                 {project.url && (
                   <a href={project.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-300 hover:text-teal-200">
-                    Live <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    {project.backendOnly ? "API" : "Live"} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                   </a>
                 )}
                 {project.githubUrl && (
@@ -651,7 +717,8 @@ function MoreProjects({ projects, isAdmin }: { projects: Project[]; isAdmin: boo
                   </a>
                 )}
               </div>
-              {isAdmin && <p className="relative z-10 mt-3 text-[11px] text-amber-300/80">From GitHub · switch it off in the admin panel</p>}
+              {isAdmin && <p className="relative z-10 mt-3 text-[11px] text-amber-300/80">From GitHub · change it in the admin panel</p>}
+              </div>
             </li>
           );
         })}

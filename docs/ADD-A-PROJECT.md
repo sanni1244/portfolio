@@ -6,8 +6,18 @@ account's public repositories and lists them automatically.
 
 ## The rule
 
-Every repository on **sanni1244** that is **public, not a fork and not archived**
-appears on the portfolio automatically. Nothing needs to be added to a repo for it to show.
+Every repository on **sanni1244** that is **public, not a fork and not archived** and has a
+**live deployment** (its **Website** field, or `liveUrl`) appears on the portfolio automatically.
+A repo with no live site never shows. Nothing needs to be added to a repo for it to show.
+
+- **Tags:** on the same admin **GitHub** tab, each repo has an **In development** tag (for apps
+  still being built) and a **Backend / API only** tag (for projects that are an API or server with
+  no real web page). They are saved as `devRepos` and `backendRepos` on the profile. A backend
+  project gets a server icon and an "API" link instead of "Live".
+- **Images:** each card shows a screenshot of the live site. Screenshots live in the portfolio repo
+  at `public/projects/gh-<repo name in lower case>.webp` and are listed in `REPO_SHOTS` in
+  `app/components/portfolio/content.ts`. A repo with no screenshot (and no `image` in
+  `portfolio.json`) gets a placeholder icon.
 
 - **On/off switch:** Ope turns each repo on or off in the portfolio's admin panel, on the
   **GitHub** tab. The choice is saved in the database (`hiddenRepos` on the profile), not
@@ -56,8 +66,9 @@ A full example is in `docs/portfolio.example.json` in the portfolio repo.
 
 1. Make the repository public.
 2. Set the repo's **Website** field to the live URL (or use `liveUrl`).
-3. Add a screenshot, ideally 1600 × 1000 pixels (16:10), as `docs/screenshot.png`.
-   Use a real screenshot of the running app, not a mock-up.
+3. Add a screenshot of the running app (16:10, about 1200 × 750, WebP) to the portfolio repo as
+   `public/projects/gh-<repo>.webp` and add the repo to `REPO_SHOTS`, or set `image` in
+   `portfolio.json`. Use a real screenshot, not a mock-up.
 4. To feature it, add `portfolio.json` to the repo root with `"show": true` and at least
    `title`, `description`, `tags` and `image`. Without the file it still shows as a small card.
 5. Keep `description` and `highlights` factual: only what the project really does.
