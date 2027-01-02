@@ -38,11 +38,18 @@ export const DEFAULT_DEV_REPOS = [
 // Repos that are a backend or API only, not a web app, until changed in the admin panel.
 export const DEFAULT_BACKEND_REPOS = ["mySmoothie", "e-backend"];
 
+// Better names for GitHub projects whose repo name doesn't say what they are, by repo name in lower case.
+export const REPO_TITLES: Record<string, string> = {
+  "credit-project": "Billion Dollar Man",
+  images: "Nexus AI",
+};
+
 // Screenshots of each GitHub project's live site (taken Jan 2, 2027), by repo name in lower case.
 export const REPO_SHOTS: Record<string, string> = Object.fromEntries(
   [
     "all-about-science",
     "calculator",
+    "cars-selection",
     "contact-in",
     "credit-project",
     "departmental-course-lasu-",

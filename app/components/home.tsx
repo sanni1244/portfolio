@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import type { Profile, Project } from "./portfolio/types";
 import { Contact, Experience, Hero, Marquee, Nav, Stack, Work } from "./portfolio/sections";
 import { AdminPanel, AdminToggle, type AdminTab, type ProjectForm, type RepoList } from "./portfolio/admin";
-import { DEFAULT_BACKEND_REPOS, DEFAULT_DEV_REPOS, DEFAULT_HIDDEN_REPOS } from "./portfolio/content";
+import { DEFAULT_BACKEND_REPOS, DEFAULT_DEV_REPOS, DEFAULT_HIDDEN_REPOS, REPO_TITLES } from "./portfolio/content";
 
 const DEFAULT_IMAGES = [
   "https://images.unsplash.com/photo-1555099962-4199c345e5dd?auto=format&fit=crop&w=600&q=80",
@@ -238,7 +238,12 @@ export default function Home({
   // Only projects with a live deployment make it onto the page.
   const visibleProjects = mergeProjects(projects, githubProjects)
     .filter((p) => !!p.url && !hiddenSet.has(repoKey(p)))
-    .map((p) => ({ ...p, inDevelopment: devSet.has(repoKey(p)), backendOnly: backendSet.has(repoKey(p)) }));
+    .map((p) => ({
+      ...p,
+      title: REPO_TITLES[repoKey(p)] || p.title,
+      inDevelopment: devSet.has(repoKey(p)),
+      backendOnly: backendSet.has(repoKey(p)),
+    }));
 
   const handleToggleRepo = async (field: RepoList, repo: string) => {
     const current = field === "hiddenRepos" ? hiddenRepos : field === "devRepos" ? devRepos : backendRepos;
