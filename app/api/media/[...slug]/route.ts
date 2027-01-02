@@ -7,9 +7,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const [kind, id] = slug;
   try {
     const dataUrl = await getStoredImage(kind, kind === "project" ? id : undefined);
-    const match = dataUrl?.match(/^data:([^;,]+);base64,(.*)$/s);
+    const match = dataUrl?.match(/^data:([^;,]+);base64,([\s\S]*)$/);
     if (!match) return new Response("Not found", { status: 404 });
-    return new Response(Buffer.from(match[2], "base64"), {
+    return new Response(new Uint8Array(Buffer.from(match[2], "base64")), {
       headers: {
         "Content-Type": match[1],
         "Cache-Control": "public, max-age=31536000, immutable",

@@ -33,7 +33,7 @@ export function toPublicProfile(doc: Doc | null): Profile {
   if (!doc) return {};
   const { _id, ...rest } = doc;
   void _id;
-  const profile = rest as Profile & Doc;
+  const profile = rest as unknown as Profile;
   if (isDataUrl(profile.portraitImage)) {
     profile.portraitImage = `${MEDIA_PREFIX}profile/${version(profile.portraitImage)}`;
   }
@@ -43,7 +43,7 @@ export function toPublicProfile(doc: Doc | null): Profile {
 export function toPublicProject(doc: Doc): Project {
   const { _id, ...rest } = doc;
   const id = String(_id);
-  const project = { ...rest, id } as Project & Doc;
+  const project = { ...rest, id } as unknown as Project;
   if (isDataUrl(project.image)) {
     project.image = `${MEDIA_PREFIX}project/${id}/${version(project.image)}`;
   }
