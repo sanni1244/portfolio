@@ -66,58 +66,32 @@ function mergeProjects(dbProjects: Project[], githubProjects: Project[]): Projec
   return [...db, ...fresh];
 }
 
-export default function Home() {
+export default function Home({
+  initialProfile,
+  initialProjects,
+  githubProjects,
+}: {
+  initialProfile: Profile;
+  initialProjects: Project[];
+  githubProjects: Project[];
+}) {
+  const startProfile = initialProfile && Object.keys(initialProfile).length > 0 ? initialProfile : DEFAULT_PROFILE;
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const isLoading = false;
   const [notice, setNotice] = useState<string | null>(null);
 
   const [adminTab, setAdminTab] = useState<AdminTab>("project");
 
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [githubProjects, setGithubProjects] = useState<Project[]>([]);
-  const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
-  const [editProfile, setEditProfile] = useState<Profile>(DEFAULT_PROFILE);
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [profile, setProfile] = useState<Profile>(startProfile);
+  const [editProfile, setEditProfile] = useState<Profile>(startProfile);
   const [profileImageMode, setProfileImageMode] = useState<"url" | "upload">("url");
 
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [form, setForm] = useState<ProjectForm>(EMPTY_FORM);
   const [projectImageMode, setProjectImageMode] = useState<"url" | "upload">("url");
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [projectsRes, profileRes, githubRes] = await Promise.all([
-          fetch("/api/projects"),
-          fetch("/api/profile"),
-          fetch("/api/github-projects").catch(() => null),
-        ]);
-
-        if (githubRes && githubRes.ok) {
-          const data = await githubRes.json();
-          setGithubProjects(Array.isArray(data) ? data : []);
-        }
-
-        if (projectsRes.ok) {
-          const data = await projectsRes.json();
-          setProjects(Array.isArray(data) ? data : []);
-        }
-        if (profileRes.ok) {
-          const data = await profileRes.json();
-          if (data && Object.keys(data).length > 0) {
-            setProfile(data);
-            setEditProfile(data);
-          }
-        }
-      } catch (error) {
-        console.error("Failed to load data", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
 
   useEffect(() => {
     if (!notice) return;

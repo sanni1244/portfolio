@@ -1,7 +1,9 @@
 import type { Project } from "@/app/components/portfolio/types";
+import { PRIVATE_APPS } from "@/lib/private-apps";
 
 // Projects shown on the portfolio straight from GitHub.
-// Every public repo that isn't a fork or archived is returned. Which ones show is switched
+// Every public repo that isn't a fork or archived is returned, plus private repos that have a live
+// site (from lib/private-apps.ts, or found automatically when GITHUB_TOKEN is set), without a Code link. Which ones show is switched
 // on and off in the portfolio's admin panel (GitHub repos tab), saved as hiddenRepos on the profile.
 // Optional `portfolio.json` in a repo: "show": false leaves it out, "show": true makes it a
 // full-size featured card, and its fields fill in the card. Full guide: docs/ADD-A-PROJECT.md
@@ -116,26 +118,79 @@ function toProject(repo: GithubRepo, meta: PortfolioMeta | null): Project & { or
   };
 }
 
+function privateToProject(repo: GithubRepo): Project & { order: number } {
+  return {
+    id: `gh-${repo.id}`,
+    source: "github",
+    repo: repo.name,
+    title: prettify(repo.name),
+    description: repo.description || "",
+    url: repo.homepage || "",
+    githubUrl: "",
+    demoUrl: "",
+    designUrl: "",
+    articleUrl: "",
+    image: "",
+    role: "",
+    date: String(new Date(repo.created_at).getFullYear()),
+    tags: [repo.language, ...(repo.topics || [])].filter(Boolean).join(", "),
+    highlights: [],
+    featured: false,
+    order: 1000,
+  };
+}
+
+async function listRepos(): Promise<{ repos: GithubRepo[]; withToken: boolean }> {
+  const token = Boolean(process.env.GITHUB_TOKEN);
+  const url = token
+    ? "https://api.github.com/user/repos?per_page=100&affiliation=owner&visibility=all&sort=pushed"
+    : `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&type=owner&sort=pushed`;
+  const res = await fetch(url, { headers: headers(), next: { revalidate: GITHUB_REVALIDATE_SECONDS } });
+  if (!res.ok) return { repos: [], withToken: token };
+  const repos: GithubRepo[] = await res.json();
+  return { repos: Array.isArray(repos) ? repos : [], withToken: token };
+}
+
 export async function getGithubProjects(): Promise<Project[]> {
   try {
-    const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&type=owner&sort=pushed`, {
-      headers: headers(),
-      next: { revalidate: GITHUB_REVALIDATE_SECONDS },
-    });
-    if (!res.ok) return [];
-    const repos: GithubRepo[] = await res.json();
-    if (!Array.isArray(repos)) return [];
+    const { repos, withToken } = await listRepos();
 
     const candidates = repos.filter((r) => !r.fork && !r.archived && !r.private);
     const metas = await Promise.all(candidates.map((repo) => readMeta(repo)));
 
     const projects = candidates
       .map((repo, i) => ({ repo, meta: metas[i] }))
-      .filter(({ repo, meta }) => {
-        if (meta && typeof meta.show === "boolean") return meta.show;
-        return true;
-      })
+      .filter(({ meta }) => !(meta && meta.show === false))
       .map(({ repo, meta }) => ({ project: toProject(repo, meta), pushed: Date.parse(repo.pushed_at) }));
+
+    const privateRepos = withToken ? repos.filter((r) => r.private && !r.fork && !r.archived && r.homepage) : [];
+    privateRepos.forEach((repo) => projects.push({ project: privateToProject(repo), pushed: Date.parse(repo.pushed_at) }));
+
+    const known = new Set(projects.map(({ project }) => (project.repo || "").toLowerCase()));
+    PRIVATE_APPS.filter((app) => !known.has(app.repo.toLowerCase())).forEach((app) => {
+      projects.push({
+        project: {
+          id: `app-${app.repo}`,
+          source: "github",
+          repo: app.repo,
+          title: app.title,
+          description: app.description,
+          url: app.liveUrl,
+          githubUrl: "",
+          demoUrl: "",
+          designUrl: "",
+          articleUrl: "",
+          image: "",
+          role: "",
+          date: app.year,
+          tags: app.tags,
+          highlights: [],
+          featured: false,
+          order: 1000,
+        },
+        pushed: Date.parse(`${app.year}-12-31`),
+      });
+    });
 
     projects.sort((a, b) => a.project.order - b.project.order || b.pushed - a.pushed);
 

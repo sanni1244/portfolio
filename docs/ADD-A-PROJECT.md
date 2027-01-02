@@ -16,6 +16,12 @@ appears on the portfolio automatically. Nothing needs to be added to a repo for 
   "More from GitHub" grid, using its GitHub description, **Website** field and topics.
   So give every new repo a clear description and, if it is deployed, its live URL in the
   Website field.
+- **Private repos:** GitHub's public list can't see private repos. Live apps with a
+  private repo are listed in `lib/private-apps.ts` in the portfolio repo (title,
+  description, live URL) and show without a Code button. When you make a new app in a
+  private repo, add an entry there. If a `GITHUB_TOKEN` (read-only, with access to the
+  account's repos) is set in Vercel, private repos that have a **Website** field are
+  found automatically and the list is only a fallback.
 - **Optional `portfolio.json`:** add this file to the repo root to make the project a
   large featured card with a screenshot and highlights (`"show": true`), or to keep it
   off the portfolio entirely (`"show": false`). A repo switched off in the admin panel

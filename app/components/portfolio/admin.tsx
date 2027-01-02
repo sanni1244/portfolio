@@ -252,7 +252,7 @@ export function AdminPanel({
                 </button>
               </div>
               {profileImageMode === "url" ? (
-                <input type="url" value={p.portraitImage || ""} onChange={(e) => setP("portraitImage", e.target.value)} className={input} placeholder="https://..." aria-label="Portrait image URL" />
+                <input type="text" inputMode="url" value={p.portraitImage || ""} onChange={(e) => setP("portraitImage", e.target.value)} className={input} placeholder="https://..." aria-label="Portrait image URL" />
               ) : (
                 <input type="file" accept="image/*" onChange={(e) => onFileUpload(e, (val) => setEditProfile({ ...p, portraitImage: val }))} className={fileInput} aria-label="Upload portrait image" />
               )}
@@ -312,7 +312,7 @@ export function AdminPanel({
                 </button>
               </div>
               {projectImageMode === "url" ? (
-                <input type="url" value={form.image} onChange={(e) => setF("image", e.target.value)} className={input} placeholder="Leave empty for default" aria-label="Cover image URL" />
+                <input type="text" inputMode="url" value={form.image} onChange={(e) => setF("image", e.target.value)} className={input} placeholder="Leave empty for default" aria-label="Cover image URL" />
               ) : (
                 <input type="file" accept="image/*" onChange={(e) => onFileUpload(e, (val) => setForm({ ...form, image: val }))} className={fileInput} aria-label="Upload cover image" />
               )}

@@ -4,7 +4,7 @@ export const DEFAULT_INTRO =
   "Full stack developer building AI-powered recruitment and equity-research products with React, Next.js, TypeScript and Node.js.";
 
 // GitHub repos hidden until they are switched on in the admin panel (before anything is saved there).
-export const DEFAULT_HIDDEN_REPOS = ["sanni1244", "portfolio_web"];
+export const DEFAULT_HIDDEN_REPOS = ["sanni1244", "portfolio_web", "freddie"];
 
 export const DEFAULT_LINKEDIN = "https://www.linkedin.com/in/opelin";
 
