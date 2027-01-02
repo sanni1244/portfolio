@@ -178,7 +178,7 @@ function CodeCard({ profile }: { profile: Profile }) {
         <span className="text-violet-300">const</span> <span className="text-sky-300">me</span> <span className="text-zinc-500">=</span> {"{"}
       </p>
       <p className="pl-4">
-        <span className="text-zinc-400">role:</span> <span className="text-teal-200">{`"${role || "Frontend Engineer"}"`}</span>,
+        <span className="text-zinc-400">role:</span> <span className="text-teal-200">{`"${role || "Full Stack Developer"}"`}</span>,
       </p>
       <p className="pl-4">
         <span className="text-zinc-400">stack:</span> [
@@ -200,8 +200,8 @@ function CodeCard({ profile }: { profile: Profile }) {
 
 export function Hero({ profile, isLoading }: { profile: Profile; isLoading: boolean }) {
   const intro = profile.description?.trim() || DEFAULT_INTRO;
-  const title = (profile.title || "Frontend").toLowerCase();
-  const subtitle = (profile.subtitle || "Engineer").toLowerCase();
+  const title = (profile.title || "Full Stack").toLowerCase();
+  const subtitle = (profile.subtitle || "Developer").toLowerCase();
 
   return (
     <section id="top" className="relative overflow-hidden pb-20 pt-32 md:pb-28 md:pt-44">
@@ -498,7 +498,7 @@ function ProjectCard({
 
         {isAdmin && fromGithub && (
           <p className="absolute right-4 top-4 z-20 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 font-mono text-[11px] text-zinc-300">
-            From GitHub · edit its portfolio.json
+            From GitHub · switch it off in the admin panel
           </p>
         )}
 
@@ -639,7 +639,7 @@ function MoreProjects({ projects, isAdmin }: { projects: Project[]; isAdmin: boo
                   </a>
                 )}
               </div>
-              {isAdmin && <p className="relative z-10 mt-3 text-[11px] text-amber-300/80">From GitHub · hide it in lib/portfolio-settings.ts</p>}
+              {isAdmin && <p className="relative z-10 mt-3 text-[11px] text-amber-300/80">From GitHub · switch it off in the admin panel</p>}
             </li>
           );
         })}

@@ -1,10 +1,10 @@
 import type { Project } from "@/app/components/portfolio/types";
-import { HIDDEN_REPOS, SHOW_ALL_REPOS } from "@/lib/portfolio-settings";
 
 // Projects shown on the portfolio straight from GitHub.
-// Which repos show is set in lib/portfolio-settings.ts (SHOW_ALL_REPOS and HIDDEN_REPOS).
-// In a repo, a `portfolio.json` with "show": true or false always wins, and "show": true
-// also makes it a full-size featured card. Full guide: docs/ADD-A-PROJECT.md
+// Every public repo that isn't a fork or archived is returned. Which ones show is switched
+// on and off in the portfolio's admin panel (GitHub repos tab), saved as hiddenRepos on the profile.
+// Optional `portfolio.json` in a repo: "show": false leaves it out, "show": true makes it a
+// full-size featured card, and its fields fill in the card. Full guide: docs/ADD-A-PROJECT.md
 
 const GITHUB_USER = process.env.GITHUB_USER || "sanni1244";
 export const GITHUB_REVALIDATE_SECONDS = 3600;
@@ -98,6 +98,7 @@ function toProject(repo: GithubRepo, meta: PortfolioMeta | null): Project & { or
   return {
     id: `gh-${repo.id}`,
     source: "github",
+    repo: repo.name,
     title: meta?.title || prettify(repo.name),
     description: meta?.description || repo.description || "",
     url: meta?.liveUrl || repo.homepage || "",
@@ -125,7 +126,6 @@ export async function getGithubProjects(): Promise<Project[]> {
     const repos: GithubRepo[] = await res.json();
     if (!Array.isArray(repos)) return [];
 
-    const hidden = new Set(HIDDEN_REPOS.map((n) => n.toLowerCase()));
     const candidates = repos.filter((r) => !r.fork && !r.archived && !r.private);
     const metas = await Promise.all(candidates.map((repo) => readMeta(repo)));
 
@@ -133,8 +133,7 @@ export async function getGithubProjects(): Promise<Project[]> {
       .map((repo, i) => ({ repo, meta: metas[i] }))
       .filter(({ repo, meta }) => {
         if (meta && typeof meta.show === "boolean") return meta.show;
-        if (hidden.has(repo.name.toLowerCase())) return false;
-        return SHOW_ALL_REPOS || (repo.topics || []).includes("portfolio");
+        return true;
       })
       .map(({ repo, meta }) => ({ project: toProject(repo, meta), pushed: Date.parse(repo.pushed_at) }));
 

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowRight, LogOut, Settings, X } from "lucide-react";
-import type { Profile } from "./types";
+import type { Profile, Project } from "./types";
 
 const input =
   "w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 text-sm text-white placeholder:text-zinc-600 transition focus:border-teal-300/70 focus:outline-none focus:ring-2 focus:ring-teal-300/20";
@@ -96,6 +96,8 @@ export function AdminToggle({
 
 /* ------------------------------------------------------------ Admin form */
 
+export type AdminTab = "profile" | "project" | "github";
+
 export interface ProjectForm {
   title: string;
   role: string;
@@ -126,9 +128,12 @@ export function AdminPanel({
   onCancelEdit,
   onSaveProject,
   onFileUpload,
+  githubProjects,
+  hiddenRepos,
+  onToggleRepo,
 }: {
-  adminTab: "profile" | "project";
-  setAdminTab: (tab: "profile" | "project") => void;
+  adminTab: AdminTab;
+  setAdminTab: (tab: AdminTab) => void;
   editProfile: Profile;
   setEditProfile: (profile: Profile) => void;
   profileImageMode: "url" | "upload";
@@ -142,6 +147,9 @@ export function AdminPanel({
   onCancelEdit: () => void;
   onSaveProject: (e: React.FormEvent) => void;
   onFileUpload: (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => void;
+  githubProjects: Project[];
+  hiddenRepos: string[];
+  onToggleRepo: (repo: string) => void;
 }) {
   const p = editProfile;
   const setP = (key: keyof Profile, value: string) => setEditProfile({ ...p, [key]: value });
@@ -157,11 +165,11 @@ export function AdminPanel({
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-teal-300">Admin</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
-              {adminTab === "profile" ? "Edit profile" : editingProjectId ? "Edit project" : "Add a project"}
+              {adminTab === "profile" ? "Edit profile" : adminTab === "github" ? "GitHub repos" : editingProjectId ? "Edit project" : "Add a project"}
             </h2>
           </div>
           <div className="flex rounded-full border border-white/10 bg-black/40 p-1" role="tablist">
-            {(["profile", "project"] as const).map((tab) => (
+            {(["profile", "project", "github"] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -170,13 +178,15 @@ export function AdminPanel({
                 onClick={() => setAdminTab(tab)}
                 className={`rounded-full px-5 py-2 text-sm font-medium transition ${adminTab === tab ? "bg-white text-black" : "text-zinc-400 hover:text-white"}`}
               >
-                {tab === "profile" ? "Profile" : "Projects"}
+                {tab === "profile" ? "Profile" : tab === "github" ? "GitHub" : "Projects"}
               </button>
             ))}
           </div>
         </div>
 
-        {adminTab === "profile" ? (
+        {adminTab === "github" ? (
+          <RepoSwitches projects={githubProjects} hiddenRepos={hiddenRepos} onToggle={onToggleRepo} />
+        ) : adminTab === "profile" ? (
           <form onSubmit={onSaveProfile} className="mt-10 space-y-6">
             <div className="grid gap-5 md:grid-cols-4">
               <Field label="Greeting">
@@ -327,5 +337,47 @@ export function AdminPanel({
         )}
       </div>
     </section>
+  );
+}
+
+function RepoSwitches({ projects, hiddenRepos, onToggle }: { projects: Project[]; hiddenRepos: string[]; onToggle: (repo: string) => void }) {
+  const hidden = new Set(hiddenRepos.map((r) => r.toLowerCase()));
+  const repos = projects.filter((p) => p.repo).sort((a, b) => (a.repo || "").localeCompare(b.repo || ""));
+  const shownCount = repos.filter((p) => !hidden.has((p.repo || "").toLowerCase())).length;
+
+  if (repos.length === 0) {
+    return <p className="mt-10 text-sm text-zinc-500">No public GitHub repos found yet. The list refreshes about once an hour.</p>;
+  }
+
+  return (
+    <div className="mt-10">
+      <p className="text-sm text-zinc-400">
+        {shownCount} of {repos.length} public repos show on the portfolio. Switch one off to hide it; changes save straight away.
+      </p>
+      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+        {repos.map((p) => {
+          const repo = p.repo as string;
+          const on = !hidden.has(repo.toLowerCase());
+          return (
+            <li key={p.id} className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-white">{repo}</p>
+                <p className="truncate text-xs text-zinc-500">{p.description || p.url || "No description"}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={on}
+                aria-label={`Show ${repo} on the portfolio`}
+                onClick={() => onToggle(repo)}
+                className={`relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${on ? "bg-teal-300" : "bg-white/15"}`}
+              >
+                <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

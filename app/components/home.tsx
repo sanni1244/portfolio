@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import type { Profile, Project } from "./portfolio/types";
 import { Contact, Experience, Hero, Marquee, Nav, Stack, Work } from "./portfolio/sections";
-import { AdminPanel, AdminToggle, type ProjectForm } from "./portfolio/admin";
+import { AdminPanel, AdminToggle, type AdminTab, type ProjectForm } from "./portfolio/admin";
+import { DEFAULT_HIDDEN_REPOS } from "./portfolio/content";
 
 const DEFAULT_IMAGES = [
   "https://images.unsplash.com/photo-1555099962-4199c345e5dd?auto=format&fit=crop&w=600&q=80",
@@ -29,8 +30,8 @@ const EMPTY_FORM: ProjectForm = {
 const DEFAULT_PROFILE: Profile = {
   greeting: "I'm",
   name: "Sanni Opeyemi",
-  title: "FRONTEND",
-  subtitle: "ENGINEER",
+  title: "FULL STACK",
+  subtitle: "DEVELOPER",
   description: "",
   email: "",
   portraitImage: "",
@@ -72,7 +73,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [adminTab, setAdminTab] = useState<"profile" | "project">("project");
+  const [adminTab, setAdminTab] = useState<AdminTab>("project");
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [githubProjects, setGithubProjects] = useState<Project[]>([]);
@@ -252,7 +253,31 @@ export default function Home() {
     }
   };
 
-  const allProjects = mergeProjects(projects, githubProjects);
+  const hiddenRepos = profile.hiddenRepos ?? DEFAULT_HIDDEN_REPOS;
+  const hiddenSet = new Set(hiddenRepos.map((r) => r.toLowerCase()));
+  const isHidden = (p: Project) => p.source === "github" && !!p.repo && hiddenSet.has(p.repo.toLowerCase());
+  const visibleProjects = mergeProjects(projects, githubProjects).filter((p) => !isHidden(p));
+
+  const handleToggleRepo = async (repo: string) => {
+    const key = repo.toLowerCase();
+    const next = hiddenSet.has(key) ? hiddenRepos.filter((r) => r.toLowerCase() !== key) : [...hiddenRepos, repo];
+    const previous = profile.hiddenRepos;
+    setProfile((p) => ({ ...p, hiddenRepos: next }));
+    setEditProfile((p) => ({ ...p, hiddenRepos: next }));
+    try {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hiddenRepos: next }),
+      });
+      if (!response.ok) throw new Error("save failed");
+    } catch (error) {
+      console.error("Error saving repo visibility:", error);
+      setProfile((p) => ({ ...p, hiddenRepos: previous }));
+      setEditProfile((p) => ({ ...p, hiddenRepos: previous }));
+      setNotice("Couldn't save that change.");
+    }
+  };
 
   const adminToggle = (
     <AdminToggle
@@ -283,7 +308,7 @@ export default function Home() {
           <Marquee profile={profile} />
           <Work
             profile={profile}
-            projects={allProjects}
+            projects={visibleProjects}
             isLoading={isLoading}
             isAdmin={isAdmin}
             onEdit={startEditProject}
@@ -309,6 +334,9 @@ export default function Home() {
               onCancelEdit={cancelEdit}
               onSaveProject={handleSaveProject}
               onFileUpload={handleFileUpload}
+              githubProjects={githubProjects}
+              hiddenRepos={hiddenRepos}
+              onToggleRepo={handleToggleRepo}
             />
           )}
 

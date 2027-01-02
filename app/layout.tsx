@@ -7,14 +7,14 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-iserif" });
 
 const description =
-  "Sanni Opeyemi is a frontend engineer building AI-powered recruitment and equity-research products with React, Next.js and TypeScript.";
+  "Sanni Opeyemi is a full stack developer building AI-powered recruitment and equity-research products with React, Next.js, TypeScript and Node.js.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sanniapp.vercel.app"),
-  title: "Sanni Opeyemi · Frontend Engineer",
+  title: "Sanni Opeyemi · Full Stack Developer",
   description,
   openGraph: {
-    title: "Sanni Opeyemi · Frontend Engineer",
+    title: "Sanni Opeyemi · Full Stack Developer",
     description,
     images: ["/projects/freddie.webp"],
   },

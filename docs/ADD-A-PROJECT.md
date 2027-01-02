@@ -2,38 +2,33 @@
 
 This is for any person or AI assistant creating or updating a repository on the
 GitHub account **sanni1244**. The portfolio at https://sanniapp.vercel.app reads the
-account's public repositories and lists them automatically. Nothing else needs to be
-changed in the portfolio's code.
+account's public repositories and lists them automatically.
 
 ## The rule
 
-Only **public** repos that are **not forks and not archived** can appear. Then:
+Every repository on **sanni1244** that is **public, not a fork and not archived**
+appears on the portfolio automatically. Nothing needs to be added to a repo for it to show.
 
-1. **`lib/portfolio-settings.ts`** in the portfolio repo holds the main switch.
-   - `SHOW_ALL_REPOS = true` (the current setting): every such repo shows, except the
-     names listed in `HIDDEN_REPOS`.
-   - `SHOW_ALL_REPOS = false`: only repos that opt in (below) show.
-   - To hide a repo, add its name to `HIDDEN_REPOS`.
-2. A **`portfolio.json`** file in the root of a repo's default branch always wins:
-   - `"show": true` shows it (even if it is in `HIDDEN_REPOS`) and makes it a large
-     featured card with a screenshot, next to the hand-picked projects.
-   - `"show": false` hides it.
-3. Repos shown without a `portfolio.json` appear as small cards in the
-   "More from GitHub" grid, using the repo's description, Website field and topics.
-
-Shortcut: when `SHOW_ALL_REPOS` is false, the GitHub topic `portfolio` also shows a repo.
-
-The portfolio refreshes its list from GitHub about once an hour, so a new project can
-take up to an hour to appear.
+- **On/off switch:** Ope turns each repo on or off in the portfolio's admin panel, on the
+  **GitHub** tab. The choice is saved in the database (`hiddenRepos` on the profile), not
+  in the repo. Do not hide or show repos by editing the portfolio's code.
+- **Small card by default:** a repo with no extra setup shows as a small card in the
+  "More from GitHub" grid, using its GitHub description, **Website** field and topics.
+  So give every new repo a clear description and, if it is deployed, its live URL in the
+  Website field.
+- **Optional `portfolio.json`:** add this file to the repo root to make the project a
+  large featured card with a screenshot and highlights (`"show": true`), or to keep it
+  off the portfolio entirely (`"show": false`). A repo switched off in the admin panel
+  stays hidden even with `"show": true`.
 
 ## portfolio.json
 
-Only `show` is required. Every other field is optional and falls back to the repo's
+The file is optional. Every field is optional and falls back to the repo's
 GitHub data.
 
 | Field         | Type                | What it does                                                        | Fallback                         |
 |---------------|---------------------|---------------------------------------------------------------------|----------------------------------|
-| `show`        | boolean             | `true` shows it as a featured card, `false` hides it                | the settings file decides        |
+| `show`        | boolean             | `true` makes it a featured card, `false` leaves it out              | small card in the grid           |
 | `featured`    | boolean             | `false` keeps a shown project in the small grid                     | same as `show`                   |
 | `title`       | string              | Project name on the card                                            | repo name, tidied up             |
 | `description` | string              | One or two sentences on what it is                                  | repo description                 |
@@ -67,4 +62,6 @@ A full example is in `docs/portfolio.example.json` in the portfolio repo.
 - Projects added by hand in the portfolio's admin panel are kept and shown first.
   A GitHub project with the same live URL or repo URL as one of them is not shown twice.
 - Private repositories are never shown, even with `"show": true`.
-- The JSON must be valid. If it can't be parsed, the settings file decides.
+- The JSON must be valid. If it can't be parsed, the repo shows as a small card.
+- New repos show straight away when the list refreshes, so Ope may switch off ones that
+  aren't ready in the admin panel.

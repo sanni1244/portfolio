@@ -15,6 +15,16 @@ export async function GET() {
     if (!profile) {
       return NextResponse.json({});
     }
+
+    // One-time update of the old headline to "Full Stack Developer" (Jan 2027). Removed after it runs.
+    if (profile.title === "FRONTEND" && profile.subtitle === "ENGINEER") {
+      await db.collection('fe_profile').updateOne(
+        { _id: "main_profile" as any },
+        { $set: { title: "FULL STACK", subtitle: "DEVELOPER" } }
+      );
+      profile.title = "FULL STACK";
+      profile.subtitle = "DEVELOPER";
+    }
     
     return NextResponse.json(profile);
   } catch (error) {
