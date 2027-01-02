@@ -47,7 +47,19 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 type IconComponent = React.ComponentType<{ className?: string }>;
 type LinkItem = { href: string; label: string; icon: IconComponent };
 
-export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+export function Reveal({
+  children,
+  delay = 0,
+  className,
+  instant = false,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  instant?: boolean;
+}) {
+  // Above the fold: show straight away, without waiting for JavaScript to load.
+  if (instant) return <div className={className}>{children}</div>;
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -219,7 +231,7 @@ export function Hero({ profile, isLoading }: { profile: Profile; isLoading: bool
           </div>
         ) : (
           <div>
-            <Reveal>
+            <Reveal instant>
               <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-2 pr-3.5 text-sm text-zinc-300">
                 <span className="grid size-6 place-items-center rounded-full bg-teal-300/15 text-teal-300">
                   <MapPin className="size-3.5" aria-hidden />
@@ -231,7 +243,7 @@ export function Hero({ profile, isLoading }: { profile: Profile; isLoading: bool
               </span>
             </Reveal>
 
-            <Reveal delay={0.08}>
+            <Reveal instant delay={0.08}>
               <h1 className="mt-7 text-[3.4rem] font-semibold leading-[0.92] tracking-[-0.045em] text-white sm:text-7xl lg:text-[6.2rem]">
                 <span className="capitalize">{title}</span>
                 <br />
@@ -239,11 +251,11 @@ export function Hero({ profile, isLoading }: { profile: Profile; isLoading: bool
               </h1>
             </Reveal>
 
-            <Reveal delay={0.16}>
+            <Reveal instant delay={0.16}>
               <p className="mt-7 max-w-xl text-lg leading-relaxed text-zinc-400 md:text-xl">{intro}</p>
             </Reveal>
 
-            <Reveal delay={0.24}>
+            <Reveal instant delay={0.24}>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 {profile.email && (
                   <a
@@ -268,7 +280,7 @@ export function Hero({ profile, isLoading }: { profile: Profile; isLoading: bool
           </div>
         )}
 
-        <Reveal delay={0.2} className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:justify-self-end">
+        <Reveal instant delay={0.2} className="relative mx-auto w-full max-w-[400px] lg:mx-0 lg:justify-self-end">
           <div className="relative">
             <div aria-hidden className="absolute -inset-px rounded-[2rem] bg-gradient-to-br from-teal-300/60 via-white/10 to-cyan-500/40" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-[#0d0f13]">
