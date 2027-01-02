@@ -545,7 +545,9 @@ export function Work({
   const heading = profile.portfolioHeading || "Selected Work";
   const titleA = (profile.portfolioTitle || "Recent").toLowerCase();
   const titleB = (profile.portfolioSubtitle || "Projects").toLowerCase();
-  const list = projects.filter((p): p is Project => p != null);
+  const all = projects.filter((p): p is Project => p != null);
+  const list = all.filter((p) => p.source !== "github" || p.featured);
+  const more = all.filter((p) => p.source === "github" && !p.featured);
 
   return (
     <section id="work" className="relative py-24 md:py-32">
@@ -558,10 +560,10 @@ export function Work({
               <span className="font-display font-normal italic text-zinc-400">{titleB}</span>
             </h2>
           </Reveal>
-          {!isLoading && list.length > 0 && (
+          {!isLoading && all.length > 0 && (
             <Reveal delay={0.1}>
               <p className="max-w-xs text-sm leading-relaxed text-zinc-500">
-                {list.length === 1 ? "1 project" : `${list.length} projects`}, from AI SaaS platforms to full-stack builds.
+                {all.length === 1 ? "1 project" : `${all.length} projects`}, from AI SaaS platforms to full-stack builds.
               </p>
             </Reveal>
           )}
@@ -570,7 +572,7 @@ export function Work({
         <div className="mt-14 space-y-8">
           {isLoading ? (
             [0, 1].map((i) => <div key={i} className="h-[420px] animate-pulse rounded-[2rem] border border-white/[0.06] bg-white/[0.03]" />)
-          ) : list.length === 0 ? (
+          ) : all.length === 0 ? (
             <div className="grid place-items-center rounded-[2rem] border border-dashed border-white/10 py-24 text-sm text-zinc-500">No projects yet.</div>
           ) : (
             list.map((project, i) => (
@@ -578,8 +580,71 @@ export function Work({
             ))
           )}
         </div>
+
+        {!isLoading && more.length > 0 && <MoreProjects projects={more} isAdmin={isAdmin} />}
       </div>
     </section>
+  );
+}
+
+function MoreProjects({ projects, isAdmin }: { projects: Project[]; isAdmin: boolean }) {
+  return (
+    <div className="mt-24">
+      <Reveal>
+        <h3 className="text-2xl font-semibold tracking-[-0.02em] text-white md:text-3xl">
+          More from <span className="font-display font-normal italic text-zinc-400">GitHub</span>
+        </h3>
+        <p className="mt-2 text-sm text-zinc-500">Smaller builds, experiments and earlier work.</p>
+      </Reveal>
+      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => {
+          const tags = splitList(project.tags).slice(0, 4);
+          const main = project.url || project.githubUrl;
+          return (
+            <li
+              key={project.id}
+              className="group relative flex flex-col rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h4 className="font-medium text-white">
+                  {main ? (
+                    <a href={main} target="_blank" rel="noreferrer" className={`rounded after:absolute after:inset-0 ${focusRing}`}>
+                      {project.title}
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </h4>
+                {project.date && <span className="shrink-0 font-mono text-xs text-zinc-600">{project.date}</span>}
+              </div>
+              {project.description && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-400">{project.description}</p>}
+              {tags.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {tags.map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/[0.08] px-2 py-0.5 font-mono text-[11px] text-zinc-500">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="relative z-10 mt-auto flex gap-4 pt-5 text-xs">
+                {project.url && (
+                  <a href={project.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-300 hover:text-teal-200">
+                    Live <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  </a>
+                )}
+                {project.githubUrl && (
+                  <a href={project.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-400 hover:text-white">
+                    <FaGithub className="h-3.5 w-3.5" aria-hidden /> Code
+                  </a>
+                )}
+              </div>
+              {isAdmin && <p className="relative z-10 mt-3 text-[11px] text-amber-300/80">From GitHub · hide it in lib/portfolio-settings.ts</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

@@ -13,6 +13,7 @@ export interface Project {
   date?: string;
   highlights?: string[];
   source?: "github" | "db";
+  featured?: boolean;
 }
 
 export interface Profile {
