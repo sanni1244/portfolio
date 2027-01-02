@@ -11,6 +11,8 @@ export interface Project {
   role?: string;
   tags?: string;
   date?: string;
+  highlights?: string[];
+  source?: "github" | "db";
 }
 
 export interface Profile {

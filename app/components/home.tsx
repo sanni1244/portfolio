@@ -41,6 +41,30 @@ const DEFAULT_PROFILE: Profile = {
   portfolioSubtitle: "PROJECTS",
 };
 
+function normalizeUrl(url?: string): string {
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    return `${u.hostname.replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}`.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+// Database projects come first; GitHub projects already listed there are skipped.
+function mergeProjects(dbProjects: Project[], githubProjects: Project[]): Project[] {
+  const db = dbProjects.filter((p): p is Project => p != null);
+  const known = new Set<string>();
+  db.forEach((p) => {
+    [p.url, p.githubUrl].forEach((u) => {
+      const key = normalizeUrl(u);
+      if (key && key !== "github.com/sanni1244") known.add(key);
+    });
+  });
+  const fresh = githubProjects.filter((p) => ![p.url, p.githubUrl].some((u) => known.has(normalizeUrl(u))));
+  return [...db, ...fresh];
+}
+
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -51,6 +75,7 @@ export default function Home() {
   const [adminTab, setAdminTab] = useState<"profile" | "project">("project");
 
   const [projects, setProjects] = useState<Project[]>([]);
+  const [githubProjects, setGithubProjects] = useState<Project[]>([]);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [editProfile, setEditProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [profileImageMode, setProfileImageMode] = useState<"url" | "upload">("url");
@@ -62,7 +87,16 @@ export default function Home() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [projectsRes, profileRes] = await Promise.all([fetch("/api/projects"), fetch("/api/profile")]);
+        const [projectsRes, profileRes, githubRes] = await Promise.all([
+          fetch("/api/projects"),
+          fetch("/api/profile"),
+          fetch("/api/github-projects").catch(() => null),
+        ]);
+
+        if (githubRes && githubRes.ok) {
+          const data = await githubRes.json();
+          setGithubProjects(Array.isArray(data) ? data : []);
+        }
 
         if (projectsRes.ok) {
           const data = await projectsRes.json();
@@ -218,6 +252,8 @@ export default function Home() {
     }
   };
 
+  const allProjects = mergeProjects(projects, githubProjects);
+
   const adminToggle = (
     <AdminToggle
       isAdmin={isAdmin}
@@ -247,7 +283,7 @@ export default function Home() {
           <Marquee profile={profile} />
           <Work
             profile={profile}
-            projects={projects}
+            projects={allProjects}
             isLoading={isLoading}
             isAdmin={isAdmin}
             onEdit={startEditProject}

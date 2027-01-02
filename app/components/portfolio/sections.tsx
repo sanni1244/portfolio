@@ -435,7 +435,8 @@ function ProjectCard({
   const title = project.title || "Untitled project";
   const shot = SHOTS[host] || project.image;
   const description = project.description?.trim() || SUMMARIES[host] || "";
-  const highlights = HIGHLIGHTS[host] || [];
+  const highlights = HIGHLIGHTS[host] || project.highlights || [];
+  const fromGithub = project.source === "github";
   const tags = splitList(project.tags);
   const flipped = index % 2 === 1;
 
@@ -495,7 +496,13 @@ function ProjectCard({
           </div>
         </div>
 
-        {isAdmin && (
+        {isAdmin && fromGithub && (
+          <p className="absolute right-4 top-4 z-20 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 font-mono text-[11px] text-zinc-300">
+            From GitHub · edit its portfolio.json
+          </p>
+        )}
+
+        {isAdmin && !fromGithub && (
           <div className="absolute right-4 top-4 z-20 flex gap-2">
             <button
               type="button"

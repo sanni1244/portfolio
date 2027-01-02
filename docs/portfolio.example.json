@@ -1,0 +1,16 @@
+{
+  "show": true,
+  "title": "Billion Dollar Man",
+  "description": "A browser game where you spend a billionaire's fortune on over 5,000 real items.",
+  "role": "Solo developer",
+  "date": "2026",
+  "liveUrl": "https://example.vercel.app",
+  "image": "docs/screenshot.png",
+  "tags": ["Next.js", "TypeScript", "MongoDB"],
+  "highlights": [
+    "Server-checked purchases and rate limits",
+    "Admin dashboard with live stats"
+  ],
+  "order": 10,
+  "showCode": true
+}
